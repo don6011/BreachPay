@@ -579,7 +579,7 @@ const AdminSettlements = () => {
       if (insertError) throw insertError;
 
       // Run normalization
-      const { error: normError } = await supabase.rpc("normalize_raw_ingest", { p_ingest_id: row.id });
+      const { error: normError } = await supabase.rpc("admin_normalize_raw_ingest" as never, { p_ingest_id: row.id } as never);
       if (normError) throw normError;
 
       toast({ title: "Ingested & normalized", description: `Settlement "${parsed.name}" added to review queue.` });
@@ -658,7 +658,7 @@ const AdminSettlements = () => {
 
           if (ie) { errorCount++; continue; }
 
-          await supabase.rpc("normalize_raw_ingest", { p_ingest_id: ingestRow.id });
+          await supabase.rpc("admin_normalize_raw_ingest" as never, { p_ingest_id: ingestRow.id } as never);
           successCount++;
         } catch {
           errorCount++;

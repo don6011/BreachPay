@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.email_subscriptions (
   confirm_sent_at timestamptz,
   confirmed_at timestamptz,
   -- Random token in every email's unsubscribe link. It can only unsubscribe.
-  unsubscribe_token text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  unsubscribe_token text NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(24), 'hex'),
   unsubscribed_at timestamptz,
   -- Deadline reminders already sent, as days-before (e.g. {7,1}).
   reminders_sent integer[] NOT NULL DEFAULT '{}',
