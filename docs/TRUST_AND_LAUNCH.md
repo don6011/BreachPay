@@ -95,6 +95,37 @@ The `submit-claim-partner` function now refuses instead of faking a submission.
 - Needs `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `APP_BASE_URL` function
   secrets, plus the two cron jobs in `docs/SECURITY_HARDENING.md`.
 
+## Hosting
+
+The site runs on Cloudflare Pages and the backend on Supabase. Lovable is no
+longer part of deploying. `.github/workflows/deploy.yml` does it:
+
+- Every push to main: run tests, build (with pre-rendered pages and the
+  sitemap), upload to Cloudflare Pages, and deploy the Supabase functions.
+- Nightly at 09:17 UTC: rebuild and upload the site, so new listings get
+  their own pages and enter the sitemap.
+- Any time: the Actions tab, "Deploy", "Run workflow".
+
+It needs repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+and `SUPABASE_ACCESS_TOKEN`, and repository variables `VITE_SITE_URL` and
+(optionally) `VITE_SUPPORT_EMAIL`. Security and caching headers are in
+`public/_headers`.
+
+## Next: monetization (after launch)
+
+None is live yet. Planned order:
+1. Affiliate offers on breach check results (password managers, identity
+   protection, credit monitoring), with a clear commission disclosure. The
+   `partnerOffers` switch in `src/config/features.ts` is the starting point.
+2. One labeled sponsor slot in the weekly email once it has subscribers.
+3. Display ads on settlement pages once traffic is meaningful, kept away
+   from the claim button.
+4. Later, possibly: class action law firm leads (needs legal advice first)
+   and selling the settlement data through the enterprise API.
+
+Never charge for filing, sell "premium" filing help, or sell placement in
+the settlement list.
+
 ## Still open
 
 - **Partner intake consent.** Before turning on the partner APIs, change
