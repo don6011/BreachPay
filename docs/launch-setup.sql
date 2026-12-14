@@ -188,8 +188,8 @@ BEGIN
         'trg_update_settlement_metrics', 'validate_api_key'
       )
   LOOP
-    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', fn);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', fn);
+    EXECUTE format('REVOKE EXECUTE ON ROUTINE %s FROM PUBLIC, anon, authenticated', fn);
+    EXECUTE format('GRANT EXECUTE ON ROUTINE %s TO service_role', fn);
   END LOOP;
 END $$;
 
@@ -212,8 +212,8 @@ BEGIN
         'rpc_partner_update_claim_status', 'rpc_start_claim_guarded', 'rpc_submit_claim_guarded'
       )
   LOOP
-    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', fn);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', fn);
+    EXECUTE format('REVOKE EXECUTE ON ROUTINE %s FROM PUBLIC, anon', fn);
+    EXECUTE format('GRANT EXECUTE ON ROUTINE %s TO authenticated, service_role', fn);
   END LOOP;
 END $$;
 
