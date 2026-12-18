@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { passwordProblem } from "@/lib/passwordCheck";
 import { FEATURES } from "@/config/features";
 
 const Signup = () => {
@@ -20,6 +21,12 @@ const Signup = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const problem = await passwordProblem(password);
+    if (problem) {
+      setLoading(false);
+      toast.error(problem);
+      return;
+    }
     const { data: signUpData, error } = await supabase.auth.signUp({
       email,
       password,

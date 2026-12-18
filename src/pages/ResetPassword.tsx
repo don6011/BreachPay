@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { passwordProblem } from "@/lib/passwordCheck";
 import { toast } from "sonner";
 
 const ResetPassword = () => {
@@ -49,8 +50,9 @@ const ResetPassword = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirm) { toast.error("Passwords do not match"); return; }
-    if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
     setLoading(true);
+    const problem = await passwordProblem(password);
+    if (problem) { setLoading(false); toast.error(problem); return; }
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
@@ -83,7 +85,7 @@ const ResetPassword = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium">New Password</label>
-                <Input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required className="rounded-xl" />
+                <Input type="password" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required className="rounded-xl" />
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium">Confirm Password</label>
