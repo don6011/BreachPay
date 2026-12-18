@@ -29,6 +29,10 @@ const TermsOfService = () => (
         BreachPay is free. We do not charge to list settlements, to link you to a claim form, or for an account, and we
         do not take any part of a settlement payment.
       </p>
+      <p>
+        Some pages include labeled affiliate links to privacy and identity-protection services. If you buy through one,
+        BreachPay may earn a commission. See <a href="/how-we-make-money" className="text-primary hover:underline">How we make money</a>.
+      </p>
     </LegalSection>
 
     <LegalSection heading="3. You file your own claims">

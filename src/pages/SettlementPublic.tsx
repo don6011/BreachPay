@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AddToCalendar } from "@/components/public/AddToCalendar";
 import { EmailSignup } from "@/components/public/EmailSignup";
 import { FaqList } from "@/components/public/FaqList";
+import { PartnerOffers } from "@/components/PartnerOffers";
 import { LoadError, PageSpinner, PublicLayout } from "@/components/public/PublicLayout";
 import { DeadlineChip, SettlementGrid } from "@/components/public/SettlementCard";
 import { settlementFaqs, settlementMeta } from "@/lib/settlements/content";
@@ -212,6 +213,8 @@ export function SettlementArticle({
           </ol>
         </section>
       )}
+
+      <PartnerOffers placement="settlement_page" className="mt-10" />
 
       <section className="mt-10" aria-labelledby="sources-heading">
         <h2 id="sources-heading" className="text-xl font-semibold">Sources and how we checked this</h2>

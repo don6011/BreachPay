@@ -111,17 +111,38 @@ and `SUPABASE_ACCESS_TOKEN`, and repository variables `VITE_SITE_URL` and
 (optionally) `VITE_SUPPORT_EMAIL`. Security and caching headers are in
 `public/_headers`.
 
-## Next: monetization (after launch)
+## Monetization
 
-None is live yet. Planned order:
-1. Affiliate offers on breach check results (password managers, identity
-   protection, credit monitoring), with a clear commission disclosure. The
-   `partnerOffers` switch in `src/config/features.ts` is the starting point.
-2. One labeled sponsor slot in the weekly email once it has subscribers.
-3. Display ads on settlement pages once traffic is meaningful, kept away
-   from the claim button.
-4. Later, possibly: class action law firm leads (needs legal advice first)
-   and selling the settlement data through the enterprise API.
+### 1. Affiliate offers (built, waiting for links)
+
+Offers live in `src/config/offers.ts`: Optery (data removal), Aura (identity
+monitoring) and 1Password (password manager). Each one stays hidden until
+its `url` is filled in, so nothing shows until a program approves BreachPay.
+
+Where they appear: breach check results, every settlement page (after "How
+to file") and the claim-filed screen. Each box is labeled "Paid links", links
+use `rel="sponsored"`, and `/how-we-make-money` explains the arrangement and
+lists active partners automatically.
+
+To switch one on: get approved, paste the tracking link from the program
+into `url`, push to main. To switch it off, clear `url`.
+
+Where to apply (all accept content sites; approval needs a live site):
+- Optery: optery.com/affiliate (PartnerStack). 30% for 12 months.
+- 1Password: CJ Affiliate. $2 per sign-up plus 25% of the first payment.
+- Aura: aura.com/affiliate-program.
+- One CJ Affiliate account also covers DeleteMe and LifeLock if wanted later.
+
+Rules: describe what the kind of service does, never ratings, prices or
+coverage amounts we have not checked; offers never influence listings.
+
+### 2. Later
+
+- One labeled sponsor slot in the weekly email once it has subscribers.
+- Display ads on settlement pages once traffic is meaningful, kept away
+  from the claim button.
+- Possibly: class action law firm leads (needs legal advice first) and
+  selling the settlement data through the enterprise API.
 
 Never charge for filing, sell "premium" filing help, or sell placement in
 the settlement list.

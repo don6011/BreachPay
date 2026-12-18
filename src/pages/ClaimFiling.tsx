@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { ClaimAccelerationCard } from "@/components/ClaimAccelerationCard";
-import { IdentityProtectionUpsell } from "@/components/IdentityProtectionUpsell";
+import { PartnerOffers } from "@/components/PartnerOffers";
 
 const STEPS = ["Overview", "Identity", "Eligibility", "Documents", "Review"];
 
@@ -664,8 +664,7 @@ const ClaimFiling = () => {
             />
           )}
 
-          {/* Identity Protection - post claim */}
-          <IdentityProtectionUpsell placement="post_claim" compact />
+          <PartnerOffers placement="claim_filed" categories={["identity_protection", "password_manager"]} />
 
           {/* Share / Invite section */}
           <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-3">

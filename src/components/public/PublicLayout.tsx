@@ -65,6 +65,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             {!signedIn && <Link to="/signup" className="hover:text-foreground">Create account</Link>}
             <Link to="/terms" className="hover:text-foreground">Terms</Link>
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link to="/how-we-make-money" className="hover:text-foreground">How we make money</Link>
           </nav>
           <div className="mt-6 max-w-3xl space-y-2 text-xs leading-relaxed text-muted-foreground">
             <p>

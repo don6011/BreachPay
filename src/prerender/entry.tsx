@@ -13,6 +13,7 @@ import Pricing, { PRICING_META } from "@/pages/Pricing";
 import Help, { HELP_META } from "@/pages/Help";
 import TermsOfService, { TERMS_META } from "@/pages/TermsOfService";
 import PrivacyPolicy, { PRIVACY_META } from "@/pages/PrivacyPolicy";
+import Disclosure, { DISCLOSURE_META } from "@/pages/Disclosure";
 import {
   type PageMeta,
   companyMeta,
@@ -61,6 +62,7 @@ function render(path: string, payload: PrerenderPayload): string {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/help" element={<Help />} />
           <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/how-we-make-money" element={<Disclosure />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path={DIRECTORY_PATH} element={<Directory />} />
           <Route path="/settlement/:slug" element={<SettlementPublic />} />
@@ -88,6 +90,7 @@ export function renderSite(input: PublicSettlement[], generatedAt: string): Rend
   add("/help", HELP_META, { generatedAt });
   add("/terms", TERMS_META, { generatedAt });
   add("/privacy", PRIVACY_META, { generatedAt });
+  add("/how-we-make-money", DISCLOSURE_META, { generatedAt });
 
   for (const settlement of full) {
     add(
