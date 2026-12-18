@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { CAPTCHA_WAIT_MESSAGE, useCaptcha } from "@/components/Captcha";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -13,12 +14,15 @@ const Login = () => {
 
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const captcha = useCaptcha();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (captcha.missing) { toast.error(CAPTCHA_WAIT_MESSAGE); return; }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password, options: captcha.authOptions });
     setLoading(false);
+    captcha.reset();
     if (error) {
       toast.error(error.message);
     } else {
@@ -29,11 +33,14 @@ const Login = () => {
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) { toast.error("Please enter your email address"); return; }
+    if (captcha.missing) { toast.error(CAPTCHA_WAIT_MESSAGE); return; }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
+      ...captcha.authOptions,
     });
     setLoading(false);
+    captcha.reset();
     if (error) { toast.error(error.message); } else { setResetSent(true); }
   };
 
@@ -62,6 +69,7 @@ const Login = () => {
                     <label className="mb-1.5 block text-sm font-medium">Email</label>
                     <Input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="rounded-xl" />
                   </div>
+                  {captcha.element}
                   <Button type="submit" disabled={loading} className="w-full rounded-xl">
                     {loading ? "Sending…" : "Send Reset Link"}
                   </Button>
@@ -87,6 +95,7 @@ const Login = () => {
                   </div>
                   <Input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required className="rounded-xl" />
                 </div>
+                {captcha.element}
                 <Button type="submit" disabled={loading} className="w-full rounded-xl">
                   {loading ? "Logging in…" : "Log In"}
                 </Button>
