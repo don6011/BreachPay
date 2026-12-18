@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { passwordProblem } from "@/lib/passwordCheck";
 import { FEATURES } from "@/config/features";
+import { CAPTCHA_WAIT_MESSAGE, useCaptcha } from "@/components/Captcha";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -17,9 +18,11 @@ const Signup = () => {
   const [terms, setTerms] = useState(false);
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const captcha = useCaptcha();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (captcha.missing) { toast.error(CAPTCHA_WAIT_MESSAGE); return; }
     setLoading(true);
     const problem = await passwordProblem(password);
     if (problem) {
@@ -33,9 +36,11 @@ const Signup = () => {
       options: {
         emailRedirectTo: window.location.origin,
         data: referralCode ? { referral_code: referralCode } : undefined,
+        ...captcha.authOptions,
       },
     });
     setLoading(false);
+    captcha.reset();
     if (error) {
       toast.error(error.message);
     } else {
@@ -100,6 +105,7 @@ const Signup = () => {
                 </label>
               </div>
             </div>
+            {captcha.element}
             <Button type="submit" className="w-full rounded-xl" disabled={!terms || !consent || loading}>
               {loading ? "Creating…" : "Create Account"}
             </Button>
