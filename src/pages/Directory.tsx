@@ -178,6 +178,12 @@ const Directory = () => {
           title="Get new settlements by email"
           description="One short email a week with new or updated settlements and deadlines coming up."
         />
+
+        <p className="mt-8 text-sm text-muted-foreground">
+          Affected by a breach that doesn't have a settlement yet?{" "}
+          <Link to="/data-breaches" className="text-primary hover:underline">See recent data breaches</Link> and follow one
+          to get an email if a settlement opens.
+        </p>
       </div>
     </PublicLayout>
   );

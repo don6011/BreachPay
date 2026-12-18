@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
 
 type Props =
   | { kind: "deadline"; settlementId: string; title: string; description: string; className?: string }
-  | { kind: "weekly"; title: string; description: string; className?: string };
+  | { kind: "weekly"; title: string; description: string; className?: string }
+  | { kind: "breach"; breachId: string; title: string; description: string; className?: string };
 
 /**
  * Email sign-up that needs no account. Nothing is sent except a confirmation
@@ -27,7 +28,9 @@ export function EmailSignup(props: Props) {
     const result = await callSubscriptions(
       props.kind === "deadline"
         ? { action: "subscribe", kind: "deadline", email, settlement_id: props.settlementId }
-        : { action: "subscribe", kind: "weekly", email },
+        : props.kind === "breach"
+          ? { action: "subscribe", kind: "breach", email, breach_id: props.breachId }
+          : { action: "subscribe", kind: "weekly", email },
     );
     if (result.ok) setState("sent");
     else {
@@ -71,7 +74,7 @@ export function EmailSignup(props: Props) {
               className="h-11 rounded-xl"
             />
             <Button type="submit" disabled={state === "sending"} className="h-11 shrink-0 rounded-xl">
-              {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Sending" /> : props.kind === "deadline" ? "Remind me" : "Subscribe"}
+              {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Sending" /> : props.kind === "deadline" ? "Remind me" : props.kind === "breach" ? "Alert me" : "Subscribe"}
             </Button>
           </form>
           {error && (

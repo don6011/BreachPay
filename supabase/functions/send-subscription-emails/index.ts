@@ -1,6 +1,7 @@
-// Sends confirmed email subscriptions: deadline reminders (default) and the
-// weekly digest (?mode=weekly). Runs on a schedule with the x-cron-secret
-// header, or by an admin. Only published settlements are ever mentioned.
+// Sends confirmed email subscriptions. Default (daily) run: deadline reminders
+// and "a settlement opened for the breach you're watching" alerts. ?mode=weekly
+// sends the weekly digest. Runs on a schedule with the x-cron-secret header, or
+// by an admin. Only published settlements and breaches are ever mentioned.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -78,6 +79,11 @@ const siteUrl = () => (Deno.env.get("APP_BASE_URL") || "https://breachpay.com").
 function slugify(input: string): string {
   return input.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ")
     .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/g, "");
+}
+
+/** Mirrors companyPath() in the web app. */
+export function companyUrl(company: string) {
+  return `${siteUrl()}/breach/${slugify(company)}`;
 }
 
 /** Mirrors settlementPath() in the web app. */
@@ -227,6 +233,84 @@ async function sendDeadlineReminders(db: any) {
   return { mode: "deadline", sent, skipped, failed };
 }
 
+interface BreachSub {
+  id: string;
+  email: string;
+  unsubscribe_token: string;
+  breach_catalog: {
+    id: string; name: string; company: string; status: string; settlement_id: string | null;
+    published: boolean; active: boolean;
+  } | null;
+}
+
+type PublishedSettlementRow = NonNullable<Sub["settlements"]>;
+
+/** True when a settlement is published and still taking claims. */
+export function isOpenPublished(s: PublishedSettlementRow | null | undefined, today = new Date()): boolean {
+  if (!s) return false;
+  if (!s.verified || s.is_demo || s.is_test || !["verified", "open"].includes(s.status)) return false;
+  if (s.lifecycle_status === "closed" || s.lifecycle_status === "archived") return false;
+  const days = daysUntil(s.claim_deadline);
+  return days === null ? true : days >= 0;
+}
+
+/**
+ * People watching a breach get one email when that breach is linked to a
+ * settlement that is published and open. Each subscription is notified once.
+ */
+async function sendBreachAlerts(db: any) {
+  const { data, error } = await db
+    .from("email_subscriptions")
+    .select("id, email, unsubscribe_token, breach_catalog(id, name, company, status, settlement_id, published, active)")
+    .eq("kind", "breach")
+    .not("confirmed_at", "is", null)
+    .is("unsubscribed_at", null)
+    .is("breach_notified_at", null)
+    .limit(BATCH);
+  if (error) throw error;
+
+  const subs = ((data ?? []) as BreachSub[]).filter(
+    (s) => s.breach_catalog?.published && s.breach_catalog.active && s.breach_catalog.settlement_id,
+  );
+  const ids = Array.from(new Set(subs.map((s) => s.breach_catalog!.settlement_id!)));
+  if (ids.length === 0) return { mode: "breach", sent: 0, waiting: (data ?? []).length };
+
+  const { data: settlements, error: sErr } = await db.from("settlements").select(SETTLEMENT_FIELDS).in("id", ids);
+  if (sErr) throw sErr;
+  const byId = new Map<string, PublishedSettlementRow>(((settlements ?? []) as PublishedSettlementRow[]).map((r) => [r.id, r]));
+
+  let sent = 0, skipped = 0, failed = 0;
+  for (const sub of subs) {
+    const b = sub.breach_catalog!;
+    const s = byId.get(b.settlement_id!);
+    if (!isOpenPublished(s)) { skipped++; continue; }
+    const amount = payout(s!);
+    const deadline = formatDate(s!.claim_deadline);
+    const unsubscribePage = `${siteUrl()}/email/unsubscribe?token=${sub.unsubscribe_token}`;
+    try {
+      await sendEmail(
+        sub.email,
+        `A settlement is open for the ${b.company} data breach`,
+        layout(
+          `<h2>A settlement is open for the ${escapeHtml(b.company)} data breach</h2>
+          <p>You asked us to tell you if a settlement opened for this breach. <strong>${escapeHtml(s!.name)}</strong> is now taking claims${deadline ? `, and the deadline to file is <strong>${escapeHtml(deadline)}</strong>` : ""}.</p>
+          ${amount ? `<p>Listed payout: ${escapeHtml(amount)} per valid claim. Actual payments can be lower.</p>` : ""}
+          <p><a href="${settlementUrl(s!)}" style="display:inline-block;background:#10b981;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">See who can file and how</a></p>
+          <p style="font-size:13px;color:#6b7280">Filing is free and done on the official settlement site. On the settlement page you can also ask for a reminder before the deadline. This is the only email you'll get about this breach.</p>`,
+          unsubscribePage,
+        ),
+        sub.unsubscribe_token,
+      );
+      await db.from("email_subscriptions").update({ breach_notified_at: new Date().toISOString() }).eq("id", sub.id);
+      sent++;
+    } catch (e) {
+      console.error("breach alert failed", sub.id, e);
+      failed++;
+    }
+  }
+  return { mode: "breach", sent, skipped, failed };
+}
+
 async function sendWeeklyDigest(db: any) {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -302,7 +386,17 @@ Deno.serve(async (req) => {
   });
   try {
     const mode = new URL(req.url).searchParams.get("mode") === "weekly" ? "weekly" : "deadline";
-    return json(mode === "weekly" ? await sendWeeklyDigest(db) : await sendDeadlineReminders(db));
+    if (mode === "weekly") return json(await sendWeeklyDigest(db));
+    const deadline = await sendDeadlineReminders(db);
+    // Breach alerts ride on the daily run; a failure there must not hide the reminders' result.
+    let breach: unknown;
+    try {
+      breach = await sendBreachAlerts(db);
+    } catch (e) {
+      console.error("breach alerts failed:", e);
+      breach = { mode: "breach", error: "failed" };
+    }
+    return json({ ...deadline, breach });
   } catch (e) {
     console.error("send-subscription-emails error:", e);
     return json({ error: "Sending failed" }, 500);

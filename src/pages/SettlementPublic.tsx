@@ -24,6 +24,8 @@ import {
   verificationInfo,
 } from "@/lib/settlements/format";
 import type { PublicSettlement } from "@/lib/settlements/types";
+import { useBreachesForSettlement } from "@/lib/breaches/data";
+import { breachPath, breachTitle } from "@/lib/breaches/format";
 import { useSeo } from "@/lib/useSeo";
 
 const NOT_FOUND_META = {
@@ -58,6 +60,7 @@ export function SettlementArticle({
   const lastChecked = formatDate(s.last_verified_at) ?? formatDate(s.updated_at);
   const category = categoryLabel(s.category);
   const closed = state.kind === "closed";
+  const linkedBreaches = useBreachesForSettlement(s.id);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -159,6 +162,11 @@ export function SettlementArticle({
           <Fact label="Company">
             <Link to={companyPath(s.company)} className="text-primary hover:underline">{s.company}</Link>
           </Fact>
+          {linkedBreaches.map((b) => (
+            <Fact key={b.id} label="About the breach">
+              <Link to={breachPath(b)} className="text-primary hover:underline">{breachTitle(b)}</Link>
+            </Fact>
+          ))}
           {s.breach_year && <Fact label="Year of the breach">{s.breach_year}</Fact>}
           {s.case_number && <Fact label="Case number">{s.case_number}</Fact>}
           {s.jurisdiction && <Fact label="Court">{s.jurisdiction}</Fact>}

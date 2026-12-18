@@ -111,6 +111,32 @@ and `SUPABASE_ACCESS_TOKEN`, and repository variables `VITE_SITE_URL` and
 (optionally) `VITE_SUPPORT_EMAIL`. Security and caching headers are in
 `public/_headers`.
 
+## Breach Watch
+
+Public pages for officially reported data breaches, before and after a
+settlement exists: `/data-breaches` (hub) and `/breach/<company>` (one page
+per company, breaches and settlements together, with an FAQ for search).
+
+Setup (once): run `docs/breach-watch-setup.sql` in the Supabase SQL Editor.
+It adds the database fields and loads the first breaches as drafts. Review
+and publish them at `/admin/breach-catalog`.
+
+Rules:
+- A breach is published only with an official notice: the company's own
+  statement, a state attorney general filing, the HHS breach portal or an SEC
+  filing. Rumors, leak-site claims and press-only statements don't count. The
+  database refuses to publish an entry without a notice link, source, date
+  and summary.
+- Report what the notice says. No payout estimates before a settlement.
+- Counts are only shown when the notice or a regulator states them.
+
+Alerts: visitors can ask for one email if a settlement opens. When an admin
+links an open settlement and sets the status to "Settlement open", the daily
+email run (`send-subscription-emails`) emails everyone waiting, once.
+
+New breaches arrive weekly from the Sunday scheduled task as
+`docs/breach-batches/<date>.sql` files, loaded as drafts.
+
 ## Monetization
 
 ### 1. Affiliate offers (built, waiting for links)

@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { callSubscriptions, type SubscriptionResult } from "@/lib/subscriptions";
-import { DIRECTORY_PATH, formatDate, settlementPath } from "@/lib/settlements/format";
+import { DIRECTORY_PATH, companyPath, formatDate, settlementPath } from "@/lib/settlements/format";
 import { useSeo } from "@/lib/useSeo";
 
 type Mode = "confirm" | "unsubscribe";
@@ -43,6 +43,7 @@ function EmailAction({ mode }: { mode: Mode }) {
   };
 
   const settlement = result?.settlement ?? null;
+  const breach = result?.breach ?? null;
 
   return (
     <PublicLayout>
@@ -67,6 +68,8 @@ function EmailAction({ mode }: { mode: Mode }) {
                 ? "You won't get any more of these emails."
                 : result.kind === "weekly"
                   ? "You'll get one email a week with new or updated settlements and upcoming deadlines."
+                  : result.kind === "breach"
+                    ? `We'll email you once if a settlement opens for ${breach ? `the ${breach.company}` : "this"} data breach. Nothing else.`
                   : settlement
                     ? `We'll email you before the claim deadline for ${settlement.name}${
                         formatDate(settlement.claim_deadline) ? ` (${formatDate(settlement.claim_deadline)})` : ""
@@ -79,7 +82,12 @@ function EmailAction({ mode }: { mode: Mode }) {
                   <Link to={settlementPath(settlement)}>Back to the settlement</Link>
                 </Button>
               )}
-              <Button asChild variant={settlement ? "outline" : "default"} className="rounded-xl">
+              {breach && (
+                <Button asChild className="rounded-xl">
+                  <Link to={companyPath(breach.company)}>Back to the breach</Link>
+                </Button>
+              )}
+              <Button asChild variant={settlement || breach ? "outline" : "default"} className="rounded-xl">
                 <Link to={DIRECTORY_PATH}>Browse settlements</Link>
               </Button>
             </div>

@@ -1,3 +1,5 @@
+import type { PublicBreach } from "@/lib/breaches/types";
+
 /**
  * The public shape of a settlement: only columns that are safe to show to
  * anonymous visitors. Internal notes and review metadata are never selected.
@@ -81,6 +83,8 @@ export interface PrerenderPayload {
   related?: PublicSettlement[];
   /** Present on a company page. */
   company?: { slug: string; settlements: PublicSettlement[] };
+  /** Published Breach Watch entries, on pages that show breaches. */
+  breaches?: PublicBreach[];
 }
 
 declare global {

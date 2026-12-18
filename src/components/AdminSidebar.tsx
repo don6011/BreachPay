@@ -11,7 +11,7 @@ const adminNav = [
   { title: "Payouts", url: "/admin/payouts", icon: DollarSign },
   { title: "Activity Logs", url: "/admin/activity-logs", icon: Activity },
   { title: "Automation Logs", url: "/admin/automation-logs", icon: Cog },
-  { title: "Breach Catalog", url: "/admin/breach-catalog", icon: Database },
+  { title: "Breach Watch", url: "/admin/breach-catalog", icon: Database },
   { title: "Documents", url: "/admin/documents", icon: FolderSearch },
   { title: "Cron Queue", url: "/admin/cron", icon: Timer },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },

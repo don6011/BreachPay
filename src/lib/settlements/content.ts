@@ -31,9 +31,9 @@ export interface Faq {
   a: string;
 }
 
-const abs = (path: string) => `${SITE_URL}${path}`;
+export const abs = (path: string) => `${SITE_URL}${path}`;
 
-function clip(text: string, max: number): string {
+export function clip(text: string, max: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   return `${clean.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
@@ -56,7 +56,7 @@ export function fitTitle(subject: string, detail?: string): string {
   return clip(subject, TITLE_MAX);
 }
 
-function breadcrumbs(items: Array<[string, string]>) {
+export function breadcrumbs(items: Array<[string, string]>) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map(([name, path], i) => ({
@@ -68,7 +68,7 @@ function breadcrumbs(items: Array<[string, string]>) {
   };
 }
 
-function faqSchema(faqs: Faq[]) {
+export function faqSchema(faqs: Faq[]) {
   return {
     "@type": "FAQPage",
     mainEntity: faqs.map((f) => ({
