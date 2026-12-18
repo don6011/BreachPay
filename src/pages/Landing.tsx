@@ -99,7 +99,7 @@ const Landing = () => {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Company name, e.g. Columbia or Coffee Bean"
+              placeholder="Search by company name"
               className="h-12 rounded-xl text-base"
             />
             <Button type="submit" size="lg" className="h-12 rounded-xl px-6">
