@@ -11,16 +11,40 @@ const ResetPassword = () => {
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check for recovery event
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setReady(true);
-      }
+    // The link can carry an error (expired or already used) in the URL.
+    const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
+    const urlError = params.get("error_description") || params.get("error");
+    if (urlError) {
+      setLinkError(urlError.replace(/\+/g, " "));
+      return;
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) setReady(true);
     });
-    return () => subscription.unsubscribe();
+
+    // The recovery session may already be set before this page subscribed.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setReady(true);
+    });
+
+    // If nothing arrives, say so instead of spinning forever.
+    const timer = window.setTimeout(() => {
+      setLinkError((prev) => prev ?? "This reset link is invalid or has expired.");
+    }, 8000);
+
+    return () => {
+      subscription.unsubscribe();
+      window.clearTimeout(timer);
+    };
   }, []);
+
+  useEffect(() => {
+    if (ready) setLinkError(null);
+  }, [ready]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +70,14 @@ const ResetPassword = () => {
         <div className="rounded-2xl border border-border bg-card p-8">
           <h2 className="mb-1 text-xl font-bold">Set New Password</h2>
           <p className="mb-6 text-sm text-muted-foreground">Enter your new password below</p>
-          {!ready ? (
+          {linkError && !ready ? (
+            <div className="space-y-4 py-2 text-center">
+              <p className="text-sm text-muted-foreground">{linkError} Request a new link and use it within an hour.</p>
+              <Button variant="outline" className="w-full rounded-xl" onClick={() => navigate("/login")}>
+                Back to sign in
+              </Button>
+            </div>
+          ) : !ready ? (
             <p className="text-sm text-muted-foreground text-center py-4">Verifying reset link…</p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
