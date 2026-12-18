@@ -31,6 +31,10 @@ export const PRICING_FAQS: Faq[] = [
     a: "No. You file directly with the settlement administrator, and the administrator pays you directly. BreachPay never handles settlement money.",
   },
   {
+    q: "How does BreachPay make money?",
+    a: "Some pages show labeled links to privacy and identity-protection services. If you sign up through one, the company may pay BreachPay a commission, at no extra cost to you. Commissions never affect which settlements are listed or how.",
+  },
+  {
     q: "Does it cost anything to file a claim?",
     a: "No. Filing a class action settlement claim is free and you do not need a lawyer. Be wary of any service that charges a fee to file for you.",
   },

@@ -16,7 +16,8 @@ const PrivacyPolicy = () => (
       <p>
         You can browse every settlement listing without an account. As with any website, the services that host
         BreachPay record technical details such as IP address when a page is requested. We do not use advertising or
-        cross-site tracking scripts.
+        cross-site tracking scripts. If you follow a labeled partner link, the partner's own site and privacy policy
+        apply once you arrive there; BreachPay does not send them your email address or breach results.
       </p>
     </LegalSection>
 

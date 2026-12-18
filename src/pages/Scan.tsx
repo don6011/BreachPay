@@ -11,6 +11,7 @@ import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { toast } from "@/hooks/use-toast";
 import type { BreachCatalogEntry } from "@/hooks/useBreachCatalog";
 import { DIRECTORY_PATH, isOpen, payoutLabel, settlementPath } from "@/lib/settlements/format";
+import { PartnerOffers } from "@/components/PartnerOffers";
 import { type AccountMatch, fetchAccountOverview } from "@/lib/account";
 
 type ScanState = "loading" | "idle" | "scanning" | "results";
@@ -352,6 +353,8 @@ const Scan = () => {
               </ul>
             </section>
           )}
+
+          <PartnerOffers placement="scan_results" />
         </div>
       )}
 

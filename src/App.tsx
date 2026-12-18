@@ -18,6 +18,7 @@ import BreachCompany from "./pages/BreachCompany";
 import Pricing from "./pages/Pricing";
 import Help from "./pages/Help";
 import TermsOfService from "./pages/TermsOfService";
+import Disclosure from "./pages/Disclosure";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NotFound from "./pages/NotFound";
 import { EmailConfirm, EmailUnsubscribe } from "./pages/EmailAction";
@@ -159,6 +160,7 @@ const App = () => (
 
             {/* Legal pages */}
             <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/how-we-make-money" element={<Disclosure />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
 
             <Route path="*" element={<NotFound />} />

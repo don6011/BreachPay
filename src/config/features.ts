@@ -16,9 +16,6 @@ export const FEATURES = {
    */
   paidPlans: false,
 
-  /** Third-party identity-protection offers. Off: there are no partner agreements or links. */
-  partnerOffers: false,
-
   /** Referral rewards. Off: there is no way to pay a reward. */
   referralRewards: false,
 
