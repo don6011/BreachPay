@@ -34,6 +34,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <Button variant="ghost" asChild className="hidden sm:inline-flex">
               <Link to={DIRECTORY_PATH}>Settlements</Link>
             </Button>
+            <Button variant="ghost" asChild className="hidden sm:inline-flex">
+              <Link to="/data-breaches">Breaches</Link>
+            </Button>
             {signedIn ? (
               <Button asChild className="rounded-xl">
                 <Link to="/dashboard">My dashboard</Link>
@@ -60,6 +63,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <Link to={DIRECTORY_PATH} className="hover:text-foreground">Data breach settlements</Link>
+            <Link to="/data-breaches" className="hover:text-foreground">Recent data breaches</Link>
             <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
             <Link to="/help" className="hover:text-foreground">Help</Link>
             {!signedIn && <Link to="/signup" className="hover:text-foreground">Create account</Link>}

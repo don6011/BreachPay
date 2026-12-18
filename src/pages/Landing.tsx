@@ -10,6 +10,9 @@ import { SettlementGrid } from "@/components/public/SettlementCard";
 import { HOME_FAQS, homeMeta } from "@/lib/settlements/content";
 import { usePublicSettlements } from "@/lib/settlements/data";
 import { DIRECTORY_PATH, daysUntil, effectiveDeadline, isOpen } from "@/lib/settlements/format";
+import { BreachGrid } from "@/components/public/BreachCard";
+import { usePublicBreaches } from "@/lib/breaches/data";
+import { BREACHES_PATH } from "@/lib/breaches/format";
 import { useSeo } from "@/lib/useSeo";
 
 const steps = [
@@ -46,6 +49,8 @@ const doesNot = [
 
 const Landing = () => {
   const navigate = useNavigate();
+  const { data: breachData } = usePublicBreaches();
+  const recentBreaches = (breachData ?? []).slice(0, 3);
   const [query, setQuery] = useState("");
   const { data, isLoading, isError, refetch } = usePublicSettlements();
   useSeo(homeMeta());
@@ -151,6 +156,24 @@ const Landing = () => {
           </div>
         )}
       </section>
+
+      {recentBreaches.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6" aria-labelledby="breaches-heading">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="breaches-heading" className="text-2xl font-bold">Recently reported breaches</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                No settlement yet? Follow a breach and we'll email you if one opens.
+              </p>
+            </div>
+            <Link to={BREACHES_PATH} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              See all recent breaches
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <BreachGrid breaches={recentBreaches} />
+        </section>
+      )}
 
       <section className="border-y border-border bg-card/40" aria-labelledby="how-heading">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">

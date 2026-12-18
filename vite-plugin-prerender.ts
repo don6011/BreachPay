@@ -14,7 +14,8 @@ import { build, loadEnv, type Plugin, type ResolvedConfig } from "vite";
  *
  *   PRERENDER=0              skip this step
  *   PRERENDER_STRICT=1       fail the build if pre-rendering fails
- *   PRERENDER_DATA_FILE=...  read settlements from a JSON file instead (tests)
+ *   PRERENDER_DATA_FILE=...  read settlements from a JSON file instead (tests): either
+ *                            an array of settlements or { settlements, breaches }
  */
 export function prerender(): Plugin {
   let config: ResolvedConfig;
@@ -47,9 +48,10 @@ interface Rendered {
 
 interface Entry {
   PUBLIC_SETTLEMENT_COLUMNS: string;
+  PUBLIC_BREACH_COLUMNS: string;
   SITE_NAME: string;
   SITE_URL: string;
-  renderSite(settlements: unknown[], generatedAt: string): Rendered[];
+  renderSite(settlements: unknown[], generatedAt: string, breaches?: unknown[]): Rendered[];
   jsonLdGraph(meta: Rendered["meta"]): string;
   safeJson(value: unknown): string;
 }
@@ -57,13 +59,48 @@ interface Entry {
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-async function loadSettlements(config: ResolvedConfig, columns: string): Promise<unknown[]> {
+async function readDataFile(config: ResolvedConfig): Promise<{ settlements: unknown[]; breaches: unknown[] } | null> {
   const file = process.env.PRERENDER_DATA_FILE;
-  if (file) {
-    const parsed = JSON.parse(await fs.readFile(path.resolve(config.root, file), "utf8"));
-    if (!Array.isArray(parsed)) throw new Error(`${file} must contain a JSON array`);
-    return parsed;
+  if (!file) return null;
+  const parsed = JSON.parse(await fs.readFile(path.resolve(config.root, file), "utf8"));
+  if (Array.isArray(parsed)) return { settlements: parsed, breaches: [] };
+  if (parsed && Array.isArray(parsed.settlements)) {
+    return { settlements: parsed.settlements, breaches: Array.isArray(parsed.breaches) ? parsed.breaches : [] };
   }
+  throw new Error(`${file} must contain a JSON array or { settlements, breaches }`);
+}
+
+/**
+ * Published Breach Watch entries. Optional: if they can't be loaded (for
+ * example before the database migration has run) the site builds without them.
+ */
+async function loadBreaches(config: ResolvedConfig, columns: string): Promise<unknown[]> {
+  const fromFile = await readDataFile(config);
+  if (fromFile) return fromFile.breaches;
+  const env = loadEnv(config.mode, config.root, "VITE_");
+  const url = env.VITE_SUPABASE_URL;
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return [];
+  try {
+    const response = await fetch(
+      `${url}/rest/v1/breach_catalog?select=${columns}&published=eq.true&active=eq.true&order=disclosed_on.desc&limit=1000`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: AbortSignal.timeout(20_000) },
+    );
+    if (!response.ok) {
+      config.logger.warn(`[prerender] breach list unavailable (HTTP ${response.status}); building without breach pages`);
+      return [];
+    }
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (e) {
+    config.logger.warn(`[prerender] breach list unavailable (${(e as Error).message}); building without breach pages`);
+    return [];
+  }
+}
+
+async function loadSettlements(config: ResolvedConfig, columns: string): Promise<unknown[]> {
+  const fromFile = await readDataFile(config);
+  if (fromFile) return fromFile.settlements;
 
   const env = loadEnv(config.mode, config.root, "VITE_");
   const url = env.VITE_SUPABASE_URL;
@@ -171,7 +208,8 @@ async function run(config: ResolvedConfig) {
 
   const columns = entry.PUBLIC_SETTLEMENT_COLUMNS;
   const raw = await loadSettlements(config, columns);
-  const pages = entry.renderSite(publicOnly(raw, columns.split(",")), new Date().toISOString());
+  const breaches = await loadBreaches(config, entry.PUBLIC_BREACH_COLUMNS);
+  const pages = entry.renderSite(publicOnly(raw, columns.split(",")), new Date().toISOString(), breaches);
 
   for (const page of pages) {
     await writePage(outDir, page.path, buildHtml(template, page, entry));

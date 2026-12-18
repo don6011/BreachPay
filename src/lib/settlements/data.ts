@@ -1,5 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import type { PrerenderPayload, PublicSettlement } from "./types";
+import { breachKeys } from "@/lib/breaches/data";
 import { PUBLIC_LIST_COLUMNS, PUBLIC_SETTLEMENT_COLUMNS, toSummary } from "./types";
 import {
   companySlug,
@@ -166,5 +167,8 @@ export function seedQueryClient(client: QueryClient, payload: PrerenderPayload |
   }
   if (payload.company) {
     client.setQueryData(keys.company(payload.company.slug), payload.company.settlements, { updatedAt });
+  }
+  if (payload.breaches) {
+    client.setQueryData(breachKeys.list, payload.breaches, { updatedAt });
   }
 }

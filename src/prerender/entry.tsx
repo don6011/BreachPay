@@ -9,6 +9,10 @@ import Landing from "@/pages/Landing";
 import Directory from "@/pages/Directory";
 import SettlementPublic from "@/pages/SettlementPublic";
 import BreachCompany from "@/pages/BreachCompany";
+import Breaches from "@/pages/Breaches";
+import { breachesHubMeta, companyPageMeta } from "@/lib/breaches/content";
+import { BREACHES_PATH, breachesForCompany, sortBreaches } from "@/lib/breaches/format";
+import { cleanBreaches, PUBLIC_BREACH_COLUMNS, type PublicBreach } from "@/lib/breaches/types";
 import Pricing, { PRICING_META } from "@/pages/Pricing";
 import Help, { HELP_META } from "@/pages/Help";
 import TermsOfService, { TERMS_META } from "@/pages/TermsOfService";
@@ -49,7 +53,7 @@ export interface RenderedPage {
   lastmod: string;
 }
 
-export { PUBLIC_SETTLEMENT_COLUMNS, SITE_NAME, SITE_URL, jsonLdGraph, safeJson };
+export { PUBLIC_BREACH_COLUMNS, PUBLIC_SETTLEMENT_COLUMNS, SITE_NAME, SITE_URL, jsonLdGraph, safeJson };
 
 function render(path: string, payload: PrerenderPayload): string {
   const client = new QueryClient();
@@ -67,16 +71,18 @@ function render(path: string, payload: PrerenderPayload): string {
           <Route path={DIRECTORY_PATH} element={<Directory />} />
           <Route path="/settlement/:slug" element={<SettlementPublic />} />
           <Route path="/breach/:company" element={<BreachCompany />} />
+          <Route path={BREACHES_PATH} element={<Breaches />} />
         </Routes>
       </StaticRouter>
     </QueryClientProvider>,
   );
 }
 
-/** Renders every public page for the given approved settlements. */
-export function renderSite(input: PublicSettlement[], generatedAt: string): RenderedPage[] {
+/** Renders every public page for the given approved settlements and published breaches. */
+export function renderSite(input: PublicSettlement[], generatedAt: string, breachInput: unknown[] = []): RenderedPage[] {
   const full = sortByDeadline(input);
   const list = full.map(toSummary);
+  const breaches: PublicBreach[] = sortBreaches(cleanBreaches(breachInput));
   const open = list.filter((s) => isOpen(s));
   const day = generatedAt.slice(0, 10);
   const pages: RenderedPage[] = [];
@@ -84,29 +90,42 @@ export function renderSite(input: PublicSettlement[], generatedAt: string): Rend
   const add = (path: string, meta: PageMeta, payload: PrerenderPayload, lastmod = day) =>
     pages.push({ path, meta, payload, lastmod, html: render(path, payload) });
 
-  add("/", homeMeta(), { generatedAt, settlements: list });
+  add("/", homeMeta(), { generatedAt, settlements: list, breaches: breaches.slice(0, 3) });
   add(DIRECTORY_PATH, directoryMeta(open), { generatedAt, settlements: list });
   add("/pricing", PRICING_META, { generatedAt });
   add("/help", HELP_META, { generatedAt });
   add("/terms", TERMS_META, { generatedAt });
   add("/privacy", PRIVACY_META, { generatedAt });
   add("/how-we-make-money", DISCLOSURE_META, { generatedAt });
+  if (breaches.length > 0) add(BREACHES_PATH, breachesHubMeta(breaches), { generatedAt, breaches });
 
   for (const settlement of full) {
+    const linked = breaches.filter((b) => b.settlement_id === settlement.id);
     add(
       settlementPath(settlement),
       settlementMeta(settlement),
-      { generatedAt, settlement, related: pickRelated(settlement, list) },
+      { generatedAt, settlement, related: pickRelated(settlement, list), ...(linked.length ? { breaches: linked } : {}) },
       (settlement.last_verified_at || settlement.updated_at || generatedAt).slice(0, 10),
     );
   }
 
+  // One page per company that has a settlement or a published breach.
   const companies = new Map<string, string>();
+  for (const b of breaches) if (!companies.has(companySlug(b.company))) companies.set(companySlug(b.company), b.company);
   for (const s of list) if (!companies.has(companySlug(s.company))) companies.set(companySlug(s.company), s.company);
   for (const [slug, company] of companies) {
     if (!slug) continue;
-    const settlements = filterCompany(list, slug);
-    add(companyPath(company), companyMeta(company, settlements), { generatedAt, company: { slug, settlements } });
+    const companyBreaches = breachesForCompany(breaches, slug);
+    const linkedIds = new Set(companyBreaches.map((b) => b.settlement_id).filter(Boolean));
+    const settlements = list.filter((s) => companySlug(s.company) === slug || linkedIds.has(s.id));
+    const latest = companyBreaches[0];
+    add(
+      companyPath(company),
+      companyBreaches.length > 0 ? companyPageMeta(company, settlements, companyBreaches) : companyMeta(company, settlements),
+      // The page reads the full lists (it joins breaches to their settlements), so embed both.
+      { generatedAt, settlements: list, breaches, company: { slug, settlements: filterCompany(list, slug) } },
+      (latest?.last_checked_at || latest?.updated_at || generatedAt).slice(0, 10),
+    );
   }
 
   return pages;

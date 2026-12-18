@@ -1,6 +1,6 @@
 // Email reminders and the weekly digest, for people without an account.
 //
-//   POST { action: "subscribe", email, kind: "deadline" | "weekly", settlement_id? }
+//   POST { action: "subscribe", email, kind: "deadline" | "weekly" | "breach", settlement_id?, breach_id? }
 //   POST { action: "confirm", token }
 //   POST { action: "unsubscribe", token }
 //   POST ?action=unsubscribe&token=...   (one-click unsubscribe from mail apps)
@@ -95,7 +95,9 @@ async function sendEmail(to: string, subject: string, html: string, unsubscribeO
   if (!resp.ok) throw new Error(`Resend error ${resp.status}: ${await resp.text()}`);
 }
 
-type Db = ReturnType<typeof createClient>;
+// The client has no generated table types here, so rows are untyped.
+// deno-lint-ignore no-explicit-any
+type Db = any;
 
 interface PublishedSettlement {
   id: string;
@@ -120,6 +122,26 @@ async function openSettlement(db: Db, id: string): Promise<PublishedSettlement |
   return (data as PublishedSettlement | null) ?? null;
 }
 
+interface PublishedBreach {
+  id: string;
+  name: string;
+  company: string;
+  status: string;
+}
+
+/** A published Breach Watch entry whose settlement hasn't closed. */
+async function watchableBreach(db: Db, id: string): Promise<PublishedBreach | null> {
+  const { data } = await db
+    .from("breach_catalog")
+    .select("id, name, company, status")
+    .eq("id", id)
+    .eq("published", true)
+    .eq("active", true)
+    .neq("status", "settlement_closed")
+    .maybeSingle();
+  return (data as PublishedBreach | null) ?? null;
+}
+
 function unsubscribeLinks(token: string) {
   const fnBase = `${Deno.env.get("SUPABASE_URL")}/functions/v1/email-subscriptions`;
   return {
@@ -130,12 +152,15 @@ function unsubscribeLinks(token: string) {
 
 async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
   const email = String(body.email ?? "").trim().toLowerCase();
-  const kind = body.kind === "weekly" ? "weekly" : body.kind === "deadline" ? "deadline" : null;
+  const kind =
+    body.kind === "weekly" ? "weekly" : body.kind === "deadline" ? "deadline" : body.kind === "breach" ? "breach" : null;
   const settlementId = kind === "deadline" ? String(body.settlement_id ?? "") : null;
+  const breachId = kind === "breach" ? String(body.breach_id ?? "") : null;
 
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, error: "Please enter a valid email address." }, 400);
   if (!kind) return json({ ok: false, error: "Unknown subscription type." }, 400);
   if (kind === "deadline" && !UUID_RE.test(settlementId!)) return json({ ok: false, error: "Unknown settlement." }, 400);
+  if (kind === "breach" && !UUID_RE.test(breachId!)) return json({ ok: false, error: "Unknown breach." }, 400);
 
   // Limit sign-ups per requester. Only a salted hash of the address is kept.
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
@@ -155,6 +180,11 @@ async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
     settlement = await openSettlement(db, settlementId!);
     if (!settlement) return json({ ok: false, error: "This settlement isn't open for reminders." }, 400);
   }
+  let breach: PublishedBreach | null = null;
+  if (kind === "breach") {
+    breach = await watchableBreach(db, breachId!);
+    if (!breach) return json({ ok: false, error: "Alerts aren't available for this breach." }, 400);
+  }
 
   // Has this address already confirmed any subscription?
   const { data: confirmedRows } = await db
@@ -167,6 +197,7 @@ async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
 
   let query = db.from("email_subscriptions").select("*").eq("email", email).eq("kind", kind);
   query = settlementId ? query.eq("settlement_id", settlementId) : query.is("settlement_id", null);
+  query = breachId ? query.eq("breach_id", breachId) : query.is("breach_id", null);
   const { data: existing } = await query.maybeSingle();
 
   const now = new Date().toISOString();
@@ -175,7 +206,15 @@ async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
       ? `a reminder before the claim deadline for <strong>${escapeHtml(settlement!.name)}</strong>${
           formatDate(settlement!.claim_deadline) ? ` (${escapeHtml(formatDate(settlement!.claim_deadline))})` : ""
         }`
-      : "a weekly email with newly listed settlements and upcoming claim deadlines";
+      : kind === "breach"
+        ? `one email if a settlement opens for the <strong>${escapeHtml(breach!.company)}</strong> data breach`
+        : "a weekly email with newly listed settlements and upcoming claim deadlines";
+  const doneSubject =
+    kind === "deadline"
+      ? `Reminder set: ${settlement!.name}`
+      : kind === "breach"
+        ? `Alert set: ${breach!.company} data breach`
+        : "You're subscribed to the BreachPay weekly email";
 
   // Already active: say the same thing as for a new sign-up, send nothing.
   if (existing?.confirmed_at && !existing.unsubscribed_at) return json({ ok: true });
@@ -193,14 +232,14 @@ async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
           .single()
       : await db
           .from("email_subscriptions")
-          .insert({ email, kind, settlement_id: settlementId, confirmed_at: now, requester_hash: requesterHash })
+          .insert({ email, kind, settlement_id: settlementId, breach_id: breachId, confirmed_at: now, requester_hash: requesterHash })
           .select("unsubscribe_token")
           .single();
     if (error || !row) throw error ?? new Error("Could not save the subscription.");
     const links = unsubscribeLinks(row.unsubscribe_token);
     await sendEmail(
       email,
-      kind === "deadline" ? `Reminder set: ${settlement!.name}` : "You're subscribed to the BreachPay weekly email",
+      doneSubject,
       layout(`<h2>You're all set</h2><p>You'll get ${what}.</p><p>If you didn't ask for this, use the unsubscribe link below.</p>`, links.page),
       links.oneClick,
     );
@@ -222,6 +261,7 @@ async function subscribe(db: Db, req: Request, body: Record<string, unknown>) {
         email,
         kind,
         settlement_id: settlementId,
+        breach_id: breachId,
         confirm_token_hash: tokenHash,
         confirm_sent_at: now,
         requester_hash: requesterHash,
@@ -248,7 +288,7 @@ async function confirm(db: Db, body: Record<string, unknown>) {
   const tokenHash = await sha256Hex(token);
   const { data: row } = await db
     .from("email_subscriptions")
-    .select("id, kind, settlement_id, confirm_sent_at")
+    .select("id, kind, settlement_id, breach_id, confirm_sent_at")
     .eq("confirm_token_hash", tokenHash)
     .maybeSingle();
   if (!row) return json({ ok: false, error: "This link has already been used or isn't valid." }, 404);
@@ -263,10 +303,13 @@ async function confirm(db: Db, body: Record<string, unknown>) {
 
   let settlement: PublishedSettlement | null = null;
   if (row.settlement_id) settlement = await openSettlement(db, row.settlement_id);
+  let breach: PublishedBreach | null = null;
+  if (row.breach_id) breach = await watchableBreach(db, row.breach_id);
   return json({
     ok: true,
     kind: row.kind,
     settlement: settlement ? { id: settlement.id, name: settlement.name, company: settlement.company, claim_deadline: settlement.claim_deadline } : null,
+    breach: breach ? { id: breach.id, name: breach.name, company: breach.company } : null,
   });
 }
 

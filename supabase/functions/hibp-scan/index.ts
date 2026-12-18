@@ -258,6 +258,7 @@ Deno.serve(async (req) => {
       const { data: catalogEntry } = await supabase
         .from("breach_catalog")
         .upsert({
+          hibp_name: breach.Name,
           name: breach.Title,
           company: breach.Title,
           source_type: "hibp",
@@ -272,7 +273,7 @@ Deno.serve(async (req) => {
           active: !breach.IsRetired,
           verification_status: breach.IsVerified ? "verified" : "pending",
         }, {
-          onConflict: "name",
+          onConflict: "hibp_name",
           ignoreDuplicates: false,
         })
         .select("id")

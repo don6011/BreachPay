@@ -2,14 +2,16 @@
 export type SubscriptionAction =
   | { action: "subscribe"; email: string; kind: "deadline"; settlement_id: string }
   | { action: "subscribe"; email: string; kind: "weekly" }
+  | { action: "subscribe"; email: string; kind: "breach"; breach_id: string }
   | { action: "confirm"; token: string }
   | { action: "unsubscribe"; token: string };
 
 export interface SubscriptionResult {
   ok: boolean;
   error?: string;
-  kind?: "deadline" | "weekly";
+  kind?: "deadline" | "weekly" | "breach";
   settlement?: { id: string; name: string; company: string; claim_deadline: string | null } | null;
+  breach?: { id: string; name: string; company: string } | null;
 }
 
 export async function callSubscriptions(body: SubscriptionAction): Promise<SubscriptionResult> {
