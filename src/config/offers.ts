@@ -13,7 +13,7 @@
  * - Offers never change which settlements are listed or how they are ordered.
  */
 
-export type OfferCategory = "data_removal" | "identity_protection" | "password_manager";
+export type OfferCategory = "data_removal" | "identity_protection" | "credit_monitoring" | "password_manager";
 
 export type Offer = {
   id: string;
@@ -44,6 +44,15 @@ export const OFFERS: Offer[] = [
     title: "Get alerts if your identity is misused",
     why: "Identity monitoring watches your credit, Social Security number and accounts for signs of fraud, which matters most after a breach that exposed them.",
     cta: "See Aura",
+    url: "",
+  },
+  {
+    id: "experian",
+    category: "credit_monitoring",
+    partner: "Experian",
+    title: "Check your credit report for accounts you didn't open",
+    why: "Fraud from a breach often shows up first as a new account or hard inquiry on your credit report. Experian has a free account that shows your Experian report and score.",
+    cta: "See Experian",
     url: "",
   },
   {

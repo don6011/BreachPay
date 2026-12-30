@@ -1,16 +1,17 @@
-import { ExternalLink, Fingerprint, KeyRound, UserX } from "lucide-react";
+import { ExternalLink, Fingerprint, KeyRound, LineChart, UserX } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DISCLOSURE_PATH, liveOffers, type OfferCategory } from "@/config/offers";
 
 const ICONS: Record<OfferCategory, typeof UserX> = {
   data_removal: UserX,
   identity_protection: Fingerprint,
+  credit_monitoring: LineChart,
   password_manager: KeyRound,
 };
 
 type Props = {
   /** Where the box is shown (used for the heading id). */
-  placement: "scan_results" | "settlement_page" | "claim_filed";
+  placement: "scan_results" | "settlement_page" | "claim_filed" | "breach_page";
   heading?: string;
   categories?: OfferCategory[];
   className?: string;

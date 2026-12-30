@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import { EmailSignup } from "@/components/public/EmailSignup";
+import { PartnerOffers } from "@/components/PartnerOffers";
 import { BreachStatusBadge } from "@/components/public/BreachCard";
 import { SettlementCard } from "@/components/public/SettlementCard";
 import {
@@ -192,6 +193,8 @@ export function BreachDetail({
               ))}
             </ul>
           </section>
+
+          <PartnerOffers placement="breach_page" heading="Services that can help" />
 
           {breach.notice_url && (
             <p className="text-sm text-muted-foreground">
