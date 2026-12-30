@@ -64,6 +64,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <Link to={DIRECTORY_PATH} className="hover:text-foreground">Data breach settlements</Link>
             <Link to="/data-breaches" className="hover:text-foreground">Recent data breaches</Link>
+            <Link to="/data-breach-settlements/no-proof-required" className="hover:text-foreground">No proof required</Link>
+            <Link to="/data-breach-settlements/closing-soon" className="hover:text-foreground">Closing soon</Link>
             <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
             <Link to="/help" className="hover:text-foreground">Help</Link>
             {!signedIn && <Link to="/signup" className="hover:text-foreground">Create account</Link>}

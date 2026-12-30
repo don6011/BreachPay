@@ -16,6 +16,7 @@ import Directory from "./pages/Directory";
 import SettlementPublic from "./pages/SettlementPublic";
 import BreachCompany from "./pages/BreachCompany";
 import Breaches from "./pages/Breaches";
+import SettlementCollection from "./pages/SettlementCollection";
 import Pricing from "./pages/Pricing";
 import Help from "./pages/Help";
 import TermsOfService from "./pages/TermsOfService";
@@ -158,6 +159,7 @@ const App = () => (
             <Route path="/settlement/:slug" element={<SettlementPublic />} />
             <Route path="/breach/:company" element={<BreachCompany />} />
             <Route path="/data-breaches" element={<Breaches />} />
+            <Route path="/data-breach-settlements/:collection" element={<SettlementCollection />} />
             <Route path="/check/:slug" element={<CheckEligibility />} />
 
             {/* Legal pages */}

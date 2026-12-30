@@ -11,12 +11,13 @@ export const PRIVACY_META: PageMeta = {
 };
 
 const PrivacyPolicy = () => (
-  <LegalPage meta={PRIVACY_META} title="Privacy Policy" updated="November 17, 2026">
+  <LegalPage meta={PRIVACY_META} title="Privacy Policy" updated="December 29, 2026">
     <LegalSection heading="1. Browsing without an account">
       <p>
         You can browse every settlement listing without an account. As with any website, the services that host
         BreachPay record technical details such as IP address when a page is requested. We do not use advertising or
-        cross-site tracking scripts. If you follow a labeled partner link, the partner's own site and privacy policy
+        cross-site tracking scripts. To see which pages people find useful, we use Cloudflare Web Analytics, which
+        counts visits without cookies and without building a profile of you. If you follow a labeled partner link, the partner's own site and privacy policy
         apply once you arrive there; BreachPay does not send them your email address or breach results.
       </p>
     </LegalSection>

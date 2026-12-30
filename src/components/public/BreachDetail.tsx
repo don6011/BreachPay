@@ -83,7 +83,13 @@ export function BreachDetail({
       title="Email me if a settlement opens"
       description={`One email if a settlement opens for the ${breach.company} breach, with the deadline and where to file. Nothing else.`}
     />
-  ) : settlement ? (
+  ) : breach.status === "settlement_closed" && !settlement ? (
+      <EmailSignup
+        kind="weekly"
+        title="Don't miss the next one"
+        description="This claim period has ended. Get one email a week with settlements you can still file, and their deadlines."
+      />
+    ) : settlement ? (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Settlement

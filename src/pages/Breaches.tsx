@@ -12,13 +12,14 @@ import { DIRECTORY_PATH } from "@/lib/settlements/format";
 import { useSeo } from "@/lib/useSeo";
 import { cn } from "@/lib/utils";
 
-type Filter = "all" | "waiting" | "lawsuits" | "open";
+type Filter = "all" | "waiting" | "lawsuits" | "open" | "closed";
 
 const FILTERS: Array<{ id: Filter; label: string; match: (s: BreachStatus) => boolean }> = [
   { id: "all", label: "All", match: () => true },
   { id: "waiting", label: "No settlement yet", match: (s) => s === "reported" },
   { id: "lawsuits", label: "Lawsuits filed", match: (s) => s === "lawsuits_filed" || s === "settlement_pending" },
   { id: "open", label: "Settlement open", match: (s) => s === "settlement_open" },
+  { id: "closed", label: "Settlement closed", match: (s) => s === "settlement_closed" },
 ];
 
 function matches(b: PublicBreach, q: string) {
