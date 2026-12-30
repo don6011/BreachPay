@@ -664,7 +664,7 @@ const ClaimFiling = () => {
             />
           )}
 
-          <PartnerOffers placement="claim_filed" categories={["identity_protection", "password_manager"]} />
+          <PartnerOffers placement="claim_filed" categories={["identity_protection", "credit_monitoring", "password_manager"]} />
 
           {/* Share / Invite section */}
           <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-3">
