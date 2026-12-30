@@ -32,17 +32,17 @@ export function breachFaqs(company: string, breaches: PublicBreach[], settlement
   } else if (latest.status === "lawsuits_filed") {
     settlementAnswer = `Not yet. Class action lawsuits have been filed over the ${company} breach, but no settlement has been reached. Settlements typically take one to three years.`;
   } else if (latest.status === "settlement_closed") {
-    settlementAnswer = `A settlement was reached, but its claim period has ended.`;
+    settlementAnswer = `There was a settlement, but its claim period has ended, so new claims are no longer accepted. Check the details above for any free services that are still available, and see the open settlements list for ones you can still file.`;
   } else {
     settlementAnswer = `Not that we know of. The breach has been officially reported, but we are not aware of a settlement. Lawsuits often follow large breaches; you can ask us to email you if a settlement opens.`;
   }
   faqs.push({ q: `Is there a ${company} data breach settlement?`, a: settlementAnswer });
 
   const what = dataTypesLabel(latest.data_types);
-  if (what) faqs.push({ q: `What information was exposed in the ${company} data breach?`, a: `According to the official notice, the exposed information included ${what}.` });
+  if (what) faqs.push({ q: `What information was exposed in the ${company} data breach?`, a: `According to official records, the exposed information included ${what}.` });
 
   const count = formatCount(latest.records_exposed);
-  if (count) faqs.push({ q: `How many people were affected by the ${company} data breach?`, a: `The official notice reports about ${count} people affected.` });
+  if (count) faqs.push({ q: `How many people were affected by the ${company} data breach?`, a: `Official records put the number of people affected at about ${count}.` });
 
   faqs.push({
     q: `How do I know if I was affected?`,

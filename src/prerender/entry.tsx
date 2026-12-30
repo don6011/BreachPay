@@ -10,6 +10,8 @@ import Directory from "@/pages/Directory";
 import SettlementPublic from "@/pages/SettlementPublic";
 import BreachCompany from "@/pages/BreachCompany";
 import Breaches from "@/pages/Breaches";
+import SettlementCollection from "@/pages/SettlementCollection";
+import { COLLECTIONS, collectionMeta, collectionPath } from "@/lib/settlements/collections";
 import { breachesHubMeta, companyPageMeta } from "@/lib/breaches/content";
 import { BREACHES_PATH, breachesForCompany, sortBreaches } from "@/lib/breaches/format";
 import { cleanBreaches, PUBLIC_BREACH_COLUMNS, type PublicBreach } from "@/lib/breaches/types";
@@ -72,6 +74,7 @@ function render(path: string, payload: PrerenderPayload): string {
           <Route path="/settlement/:slug" element={<SettlementPublic />} />
           <Route path="/breach/:company" element={<BreachCompany />} />
           <Route path={BREACHES_PATH} element={<Breaches />} />
+          <Route path="/data-breach-settlements/:collection" element={<SettlementCollection />} />
         </Routes>
       </StaticRouter>
     </QueryClientProvider>,
@@ -98,6 +101,9 @@ export function renderSite(input: PublicSettlement[], generatedAt: string, breac
   add("/privacy", PRIVACY_META, { generatedAt });
   add("/how-we-make-money", DISCLOSURE_META, { generatedAt });
   if (breaches.length > 0) add(BREACHES_PATH, breachesHubMeta(breaches), { generatedAt, breaches });
+  for (const c of COLLECTIONS) {
+    add(collectionPath(c), collectionMeta(c, c.pick(full, new Date(generatedAt))), { generatedAt, settlements: list });
+  }
 
   for (const settlement of full) {
     const linked = breaches.filter((b) => b.settlement_id === settlement.id);

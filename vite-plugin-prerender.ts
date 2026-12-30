@@ -1,3 +1,4 @@
+import { buildLlmsTxt } from "./src/prerender/llms";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -6,7 +7,8 @@ import { build, loadEnv, type Plugin, type ResolvedConfig } from "vite";
 /**
  * Pre-renders the public pages to static HTML at the end of `vite build`, so
  * search engines and people on slow connections get real content without
- * waiting for JavaScript. Also writes sitemap.xml and robots.txt.
+ * waiting for JavaScript. Also writes sitemap.xml, robots.txt and llms.txt (a plain
+ * index of the site for AI search tools).
  *
  * Data comes from the public settlements API (the same rows the site shows to
  * any visitor). If it can't be reached the build still succeeds and the pages
@@ -237,5 +239,8 @@ async function run(config: ResolvedConfig) {
     ].join("\n"),
   );
 
-  config.logger.info(`\n[prerender] wrote ${pages.length} pages, sitemap.xml and robots.txt`);
+  await fs.writeFile(path.join(outDir, "llms.txt"), buildLlmsTxt(pages, entry.SITE_URL));
+
+  config.logger.info(`\n[prerender] wrote ${pages.length} pages, sitemap.xml, robots.txt and llms.txt`);
 }
+

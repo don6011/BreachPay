@@ -11,6 +11,7 @@ import { usePublicSettlements } from "@/lib/settlements/data";
 import { daysUntil, effectiveDeadline, isOpen, parseDate } from "@/lib/settlements/format";
 import type { PublicSettlement } from "@/lib/settlements/types";
 import { useSeo } from "@/lib/useSeo";
+import { COLLECTIONS, collectionPath } from "@/lib/settlements/collections";
 
 type Filter = "open" | "soon" | "closed";
 type Sort = "deadline" | "payout" | "newest";
@@ -99,6 +100,17 @@ const Directory = () => {
           Class action settlements for data breaches and privacy violations. Each listing shows the claim deadline,
           the payout stated in the notice and a link to file. Filing is always free.
         </p>
+        <nav aria-label="Popular lists" className="mt-5 flex flex-wrap gap-2">
+          {COLLECTIONS.map((c) => (
+            <Link
+              key={c.slug}
+              to={collectionPath(c)}
+              className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            >
+              {c.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
