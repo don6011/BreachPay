@@ -74,7 +74,7 @@ function escapeHtml(value: unknown): string {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-const siteUrl = () => (Deno.env.get("APP_BASE_URL") || "https://breachpay.com").replace(/\/$/, "");
+const siteUrl = () => (Deno.env.get("APP_BASE_URL") || "https://breachpay.app").replace(/\/$/, "");
 
 function slugify(input: string): string {
   return input.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ")

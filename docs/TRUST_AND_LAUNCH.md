@@ -10,9 +10,9 @@ switched off rather than deleted, so it can come back when it's real.
 1. **Cron secret.** Follow `docs/SECURITY_HARDENING.md`. Until then, notification
    emails and daily discovery get `401`.
 2. **Set these environment variables** where the site is built:
-   - `VITE_SITE_URL`: the real domain, e.g. `https://breachpay.com`. Canonical
+   - `VITE_SITE_URL`: the real domain, e.g. `https://breachpay.app`. Canonical
      links, the sitemap and social cards use it. It defaults to
-     `https://breachpay.com`, so set it if that isn't your domain.
+     `https://breachpay.app`, so set it if that isn't your domain.
    - `VITE_SUPPORT_EMAIL`: a monitored inbox. When set, it appears in the footer,
      Help and legal pages. When unset, no contact address is shown.
 3. **Stop the demo scan job.** The hourly scheduled scan creates breach results

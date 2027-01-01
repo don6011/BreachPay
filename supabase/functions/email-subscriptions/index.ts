@@ -49,7 +49,7 @@ function randomToken(): string {
 }
 
 function siteUrl(): string {
-  return (Deno.env.get("APP_BASE_URL") || "https://breachpay.com").replace(/\/$/, "");
+  return (Deno.env.get("APP_BASE_URL") || "https://breachpay.app").replace(/\/$/, "");
 }
 
 function formatDate(value: string | null): string | null {

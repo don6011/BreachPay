@@ -3,7 +3,7 @@ import type { PublicSettlement } from "./types";
 export const SITE_NAME = "BreachPay";
 export const SITE_URL = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
-  "https://breachpay.com"
+  "https://breachpay.app"
 ).replace(/\/$/, "");
 export const DIRECTORY_PATH = "/data-breach-settlements";
 

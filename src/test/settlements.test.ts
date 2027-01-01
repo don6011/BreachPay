@@ -179,7 +179,7 @@ describe("settlement page content", () => {
     expect(meta.description).toContain("Claims close February 15, 2027.");
     expect(meta.description).toContain("$50 – $2,500");
     expect(meta.description.length).toBeLessThanOrEqual(160);
-    expect(meta.canonical).toBe("https://breachpay.com/settlement/northwind-credit-union-data-breach-settlement-11111111");
+    expect(meta.canonical).toBe("https://breachpay.app/settlement/northwind-credit-union-data-breach-settlement-11111111");
   });
 
   it("says so when facts are missing instead of filling them in", () => {
@@ -217,7 +217,7 @@ describe("list pages", () => {
   it("builds directory metadata from the open list", () => {
     const meta = directoryMeta(open);
     expect(meta.description).toContain(`${open.length} data breach settlements currently open`);
-    expect(meta.canonical).toBe("https://breachpay.com/data-breach-settlements");
+    expect(meta.canonical).toBe("https://breachpay.app/data-breach-settlements");
   });
 
   it("groups a company's settlements and asks search engines to skip empty pages", () => {
