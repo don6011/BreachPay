@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
 
   // The site now publishes a static sitemap at build time, which lists only
   // published listings. Send anything still pointing here to it.
-  const site = (Deno.env.get("APP_BASE_URL") || "https://breachpay.com").replace(/\/$/, "");
+  const site = (Deno.env.get("APP_BASE_URL") || "https://breachpay.app").replace(/\/$/, "");
   return Response.redirect(`${site}/sitemap.xml`, 301);
 
   // eslint-disable-next-line no-unreachable
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  const baseUrl = req.headers.get("origin") || "https://breachpay.com";
+  const baseUrl = req.headers.get("origin") || "https://breachpay.app";
 
   // Fetch verified settlements
   const { data: settlements } = await supabase

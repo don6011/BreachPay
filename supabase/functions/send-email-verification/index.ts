@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
 
       // Send verification email via Resend
       const resendKey = Deno.env.get("RESEND_API_KEY");
-      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "noreply@breachpay.com";
+      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "noreply@breachpay.app";
 
       if (resendKey) {
         const emailRes = await fetch("https://api.resend.com/emails", {
@@ -308,7 +308,7 @@ Deno.serve(async (req) => {
 
       // Send email
       const resendKey = Deno.env.get("RESEND_API_KEY");
-      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "noreply@breachpay.com";
+      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "noreply@breachpay.app";
       const targetEmail = record.display_label;
 
       if (resendKey && targetEmail) {

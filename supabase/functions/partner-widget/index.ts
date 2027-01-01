@@ -30,14 +30,14 @@ const WIDGET_JS = `
       <h3>Were you in a data breach?</h3>
       <p>Check which known breaches include your email, and see related settlements. Free.</p>
       <button class="bp-btn">Check for free on BreachPay</button>
-      <div class="bp-footer">Powered by <a href="https://breachpay.com" target="_blank">BreachPay</a></div>
+      <div class="bp-footer">Powered by <a href="https://breachpay.app" target="_blank">BreachPay</a></div>
     </div>
   \`;
 
   // The email address is entered on BreachPay itself, so it never appears in a URL.
   var btn = container.querySelector('.bp-btn');
   btn.addEventListener('click', function() {
-    window.open('https://breachpay.com/signup?ref=' + encodeURIComponent(partnerId), '_blank', 'noopener');
+    window.open('https://breachpay.app/signup?ref=' + encodeURIComponent(partnerId), '_blank', 'noopener');
   });
 })();
 `;

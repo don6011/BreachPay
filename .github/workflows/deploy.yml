@@ -8,7 +8,7 @@
 # and enter the sitemap), and on demand from the Actions tab.
 #
 # Repository secrets:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, SUPABASE_ACCESS_TOKEN
-# Repository variables: VITE_SITE_URL (e.g. https://breachpay.com), VITE_SUPPORT_EMAIL (optional),
+# Repository variables: VITE_SITE_URL (e.g. https://breachpay.app), VITE_SUPPORT_EMAIL (optional),
 #   VITE_TURNSTILE_SITE_KEY (optional; Cloudflare Turnstile site key for Supabase CAPTCHA)
 
 name: Deploy

@@ -218,7 +218,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = mustGetEnv("SUPABASE_URL");
     const serviceKey = mustGetEnv("SUPABASE_SERVICE_ROLE_KEY");
-    const appBaseUrl = Deno.env.get("APP_BASE_URL") || "https://breachpay.com";
+    const appBaseUrl = Deno.env.get("APP_BASE_URL") || "https://breachpay.app";
     const batchSize = Number(Deno.env.get("DISPATCH_BATCH_SIZE") ?? "50");
 
     const supabase = createClient(supabaseUrl, serviceKey, {
